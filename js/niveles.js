@@ -2,13 +2,15 @@
 // Un premio sin "niveles" se ve cerrado en el camerino: todavía no está preparado.
 // No cambiar los "id": son los que se guardan en el progreso.
 const PREMIOS = [
-  { id: 'luna-chaqueta', personaje: 'luna', parte: 'chaqueta', nombre: 'Chaqueta', niveles: ['palabras', 'sumas', 'parejas', 'leer', 'luces'] },
+  { id: 'luna-chaqueta', personaje: 'luna', parte: 'chaqueta', nombre: 'Chaqueta' },
   { id: 'luna-pelo',     personaje: 'luna', parte: 'pelo',     nombre: 'Pelo' },
   { id: 'luna-falda',    personaje: 'luna', parte: 'falda',    nombre: 'Falda' },
   { id: 'luna-botas',    personaje: 'luna', parte: 'botas',    nombre: 'Botas' },
   { id: 'luna-micro',    personaje: 'luna', parte: 'micro',    nombre: 'Micrófono' },
   { id: 'luna-mascota',  personaje: 'luna', parte: 'mascota',  nombre: 'Mascota' },
 ];
+// Every prize has the same five games; DIFICULTAD sets how hard they are.
+PREMIOS.forEach(p => { p.niveles = ['palabras', 'sumas', 'parejas', 'leer', 'luces']; });
 const COLORES = ['#ff5fa2', '#e8353f', '#ff8a1f', '#ffd23f', '#5ccf4a', '#17c3b2', '#3d8bff', '#8a5cff',
   '#ffb3d9', '#7fd8ff', '#b7f05a', '#c9204f', '#ffffff', '#4a4a5e'];
 

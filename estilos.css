@@ -27,6 +27,7 @@ h1 { font-size: 28px; }
 .colores { display: grid; grid-template-columns: repeat(7, 38px); gap: 6px; min-height: 126px; align-content: start; }
 .color { width: 38px; height: 38px; padding: 0; overflow: hidden; border-radius: 50%; border: 4px solid #fff; }
 .color svg { display: block; width: 100%; height: 100%; }
+.color.activo { outline: 4px solid #ffd76a; }
 .puntos { display: flex; gap: 8px; font-size: 30px; }
 .puntos span { opacity: .25; }
 .puntos span.hecho { opacity: 1; color: #ffe66d; }
@@ -128,8 +129,8 @@ h1 { font-size: 28px; }
 
 /* Lee y toca */
 .lectura { font: bold 36px Verdana, sans-serif; text-align: center; margin: 0; }
-.elegir { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
-.figura { aspect-ratio: 1; background: #fff4d6; border-radius: 18px; padding: 8px; box-shadow: 0 6px #b9a77a; }
+.elegir { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: min(100%, max(220px, calc(100dvh - 440px))); }
+.figura { aspect-ratio: 1; min-width: 0; background: #fff4d6; border-radius: 18px; padding: 8px; box-shadow: 0 6px #b9a77a; }
 .figura svg { width: 100%; height: 100%; }
 .figura.mal { animation: no .3s; }
 .figura.bien { outline: 6px solid #5ccf4a; }
@@ -274,12 +275,13 @@ h1.neon { font: italic 900 40px "Avenir Next Condensed", "Arial Narrow", Impact,
   .demonio { width: 34%; height: auto; aspect-ratio: 1; }
   .tablero { margin: 0; max-width: min(100%, calc(100dvh - 140px)); }
   .premio > svg { width: 320px; height: 320px; }
+  .elegir { max-width: min(100%, calc(100dvh - 250px)); }
 }
 
 /* Large tablets: enlarge the controls as well */
 @media (orientation: landscape) and (min-width: 1100px) and (min-height: 700px) {
   .lado { zoom: 1.3; }
-  #zona:not(:has(.tablero)) { zoom: 1.3; }
+  #zona:not(:has(.tablero, .elegir)) { zoom: 1.3; }
 }
 
 /* Missing prizes need a light shadow on the dark stage */
@@ -323,3 +325,43 @@ body { background: radial-gradient(circle at 50% 30%, #4a1c74, #1c0d46 50%, #070
 /* Keep the top buttons clear of the dressing room stage */
 #app > .nombre { min-height: 52px; }
 @media (orientation: portrait) { #app:has(.disenos) > .escena { height: 34dvh; } }
+
+/* Longer words need smaller syllables to fit on a phone */
+.fila:has(> :nth-child(4)) { gap: 8px; }
+.fila:has(> :nth-child(4)) > * { --ancho: 82px; --base: 26px; }
+.fila:has(> :nth-child(5)) > * { --ancho: 66px; --base: 23px; }
+.operacion.grande-cuenta { font-size: clamp(44px, 14vw, 72px); white-space: nowrap; margin: 24px 0; }
+
+/* Big boards shrink so that every card stays on screen */
+.tablero { max-width: min(100%, calc((100dvh - 380px) * var(--proporcion, 1))); margin-inline: auto; }
+@media (orientation: landscape) and (min-width: 840px) and (min-height: 500px) {
+  .tablero { max-width: min(100%, calc((100dvh - 140px) * var(--proporcion, 1))); }
+}
+.fila:has(> :nth-child(5)) { gap: 6px; }
+.fila:has(> :nth-child(5)) > * { --ancho: 62px; }
+@media (max-height: 700px) and (orientation: portrait) {
+  .fila:has(> :nth-child(4)) > * { height: 60px; line-height: 54px; }
+}
+
+/* Nine answers need room: tighter figures everywhere, smaller stage and sentence on phones */
+.elegir .figura { padding: 2px; }
+@media (orientation: portrait) and (max-width: 600px) {
+  #app > .batalla:has(~ #zona .elegir) { height: 22dvh; min-height: 140px; }
+  .lectura { font-size: 26px; }
+  .elegir { max-width: min(100%, max(240px, calc(100dvh - 370px))); }
+  .batalla:has(~ #zona .elegir) .demonio { width: 30%; }
+}
+
+/* A syllable never leaves its box: long ones get a smaller font */
+.casilla, .silaba { width: var(--ancho, 96px); padding-inline: 0; font-size: min(var(--base, 44px), calc((var(--ancho, 96px) - 8px) / (var(--letras, 2) * .85))); }
+
+/* Numbers are short, so they can be bigger than syllables */
+.fila.numeros > * { --base: 32px; }
+
+/* Level icons: the button colour shows done, next or locked */
+.paso { display: grid; place-items: center; padding: 0; color: #fff; }
+.paso svg { width: 68%; height: 68%; }
+.paso:disabled { opacity: .45; }
+
+/* Holding the title must not select text or open the browser menu */
+.rotulo { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }

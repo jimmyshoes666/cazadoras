@@ -7,7 +7,7 @@ const ICONOS = {
   micro: '<circle cx="62" cy="34" r="24"/><path d="M42 44L56 58 24 92 10 78Z"/>',
   mascota: '<path d="M16 40L20 8 40 24Q50 20 60 24L80 8 84 40Q96 90 50 90T16 40Z"/>',
 };
-const icono = (parte, color = '#fff') => `<svg viewBox="0 0 100 100" fill="${color}">${ICONOS[parte]}</svg>`;
+const icono = (parte, color = '#fff') => `<svg viewBox="0 0 100 100" fill="${VESTUARIO.colorIcono(color)}">${ICONOS[parte]}</svg>`;
 
 // Cortes de la chaqueta; todos vienen al conseguirla y valen con cualquier color.
 const DISENOS = {
@@ -31,10 +31,19 @@ function dibujarLuna() {
   const hombrera = diseno === 'pop'
     ? `<path d="M24 260Q52 240 72 272Q50 268 30 280Z" fill="#ffd23f" ${borde}/>
        <path d="M48 252l3 7 8 .5-6 5 2 8-7-4.5-7 4.5 2-8-6-5 8-.5Z" fill="#fff"/>` : '';
-  const brazo = (d, x, y, encima) => flecos(d) +
+  const brazo = (d, mano, encima) => flecos(d) +
     `<path d="${d}" stroke="${piel}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none"/>` +
     `<path d="${d}" stroke="${tiene('chaqueta') ? chaqueta : '#f4f2fa'}" stroke-width="29" stroke-linecap="round" stroke-linejoin="round" fill="none" pathLength="100" stroke-dasharray="${tiene('chaqueta') ? '82 200' : '25 200'}"/>` +
-    encima + `<circle cx="${x}" cy="${y}" r="15" fill="${piel}"/>`;
+    encima + mano;
+  const trazo = 'stroke="#c98d6f" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"';
+  // Mano caída: palma, pulgar y dedos.
+  const manoSuelta = `<g transform="translate(-52 405) rotate(-15)">
+    <path d="M-10-7C-13 2-14 12-12 21Q-11 28-6 26Q-4 31 0 29Q4 32 6 27Q11 27 11 20V10Q17 20 20 15Q22 8 10-7Z" fill="${piel}" ${trazo}/>
+    <path d="M-6 15V25M0 15V28M6 14V26" fill="none" ${trazo}/></g>`;
+  // Mano del micro: la palma va detrás y los dedos lo rodean por delante.
+  const palma = `<path d="M44 256Q60 250 65 263Q68 278 58 284L46 280Z" fill="${piel}" ${trazo}/>`;
+  const dedo = d => `<path d="${d}" fill="none" stroke="#c98d6f" stroke-width="9" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${piel}" stroke-width="6.5" stroke-linecap="round"/>`;
+  const dedos = ['M58 259L39 263', 'M60 266L41 270', 'M61 273L43 277', 'M60 280L46 283', 'M59 256Q52 247 44 250'].map(dedo).join('');
 
   return `<svg class="escena" viewBox="-165 45 350 665">
   <ellipse cx="0" cy="687" rx="130" ry="17" fill="#0005"/>
@@ -42,7 +51,8 @@ function dibujarLuna() {
   ${lados(`<path d="M6 408Q10 500 16 560L18 640H40L44 560Q58 480 52 408Z" fill="#332e55"/>
     <path d="M14 570Q30 580 47 570L44 652Q66 660 70 676Q70 686 58 686H16Q10 686 11 674Z" fill="${botas}" ${borde}/>`)}
   ${diseno === 'capucha' ? `<path d="M-50 268Q-90 226-58 208Q0 190 58 208Q90 226 50 268Z" fill="${chaqueta}" ${borde}/>` : ''}
-  <path d="M-46 262Q0 250 46 262L34 345H-34Z" fill="#f4f2fa" ${borde}/>
+  <path d="M-16 225H16L19 272H-19Z" fill="${piel}"/>
+  <path d="${tiene('chaqueta') ? 'M-24 263L-12 258Q0 276 12 258L24 263' : 'M-46 262Q-32 256-18 255Q0 278 18 255Q32 256 46 262'}L34 345H-34Z" fill="#f4f2fa" ${borde}/>
   <path d="M-34 340H34L70 450Q0 476-70 450Z" fill="${falda}" ${borde}/>
   <path d="M-18 356L-34 456M18 356L34 456M0 356V462" stroke="#0002" stroke-width="4"/>
   <path d="M-35 338H35V354H-35Z" fill="#332e55"/>
@@ -53,8 +63,8 @@ function dibujarLuna() {
         <path d="M0 268V358M-28 322H28L34 346H-34Z" stroke="#0004" stroke-width="3" fill="none"/>
         ${lados('<path d="M9 264L13 310" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="13" cy="313" r="4" fill="#fff"/>')}`
     : lados(`<path d="M10 257L48 263 40 350 16 352 20 292Z" fill="${chaqueta}" ${borde}/>`)}
-  ${brazo('M-42 274L-68 345L-52 405', -52, 405, `<g transform="scale(-1 1)">${hombrera}</g>`)}
-  <g class="cabeza"><path d="M-16 225H16L19 264H-19Z" fill="${piel}"/>
+  ${brazo('M-42 274L-68 345L-52 405', manoSuelta, `<g transform="scale(-1 1)">${hombrera}</g>`)}
+  <g class="cabeza">
   <path d="M-58 162C-60 95 60 95 58 162C58 205 30 245 0 250C-30 245-58 205-58 162Z" fill="${piel}"/>
   <g class="ojos">${lados(`<path d="M10 180Q25 167 42 178Q28 192 10 180Z" fill="#fff"/><circle cx="25" cy="179" r="7.5" fill="#0f8a8a"/>
     <circle cx="25" cy="179" r="3.6" fill="#140d20"/><path d="M8 180Q24 164 45 176L49 171" stroke="#241530" stroke-width="3.5" fill="none" stroke-linecap="round"/>
@@ -66,10 +76,11 @@ function dibujarLuna() {
   <path d="M-62 185C-78 80-25 76 10 82C55 85 75 120 62 190C55 150 50 128 38 118C20 148-20 160-44 150C-52 160-57 170-62 185Z" fill="${pelo}" ${borde}/>
   <ellipse cx="28" cy="96" rx="19" ry="10" fill="#ff5fa2" transform="rotate(30 28 96)"/></g>
   <g class="brazo-micro">
-  ${brazo('M42 274L84 318L52 268', 52, 268, `<g transform="rotate(30 42 274) translate(14 -3)">${hombrera}</g>`)}
+  ${brazo('M42 274L84 318L52 268', palma, `<g transform="rotate(30 42 274) translate(14 -3)">${hombrera}</g>`)}
   ${tiene('micro') ? `<path d="M50 285L36 236" stroke="#d9d9e8" stroke-width="12" stroke-linecap="round"/>
     <circle cx="33" cy="228" r="16" fill="${color('micro')}" ${borde}/>
     <path d="M90 218Q108 240 90 264M108 202Q138 240 108 280" stroke="${color('micro')}" stroke-width="6" fill="none" stroke-linecap="round"/>` : ''}
+  ${dedos}
   </g>
   ${tiene('mascota') ? `<g transform="translate(-125 612)"><g fill="${color('mascota')}" ${borde}>
     <path d="M-32 4L-30-40-6-20Q0-22 6-20L30-40 32 4Q44 66 0 66T-32 4Z"/></g>
@@ -79,4 +90,4 @@ function dibujarLuna() {
   </svg>`;
 }
 
-const PERSONAJES = { luna: { nombre: 'Luna', dibujar: dibujarLuna } };
+const PERSONAJES = { luna: { nombre: 'Luna', dibujar: () => VESTUARIO.vestir(dibujarLuna()) } };

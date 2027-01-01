@@ -16,16 +16,18 @@ function decir(texto) {
   speechSynthesis.speak(voz);
 }
 
-function jugarPalabras(zona, alAvanzar, alGanar, alFallar = () => {}) {
-  const lista = mezclar([...PALABRAS]);
+function jugarPalabras(zona, alAvanzar, alGanar, alFallar = () => {}, palabras = PALABRAS) {
+  const lista = mezclar([...palabras]);
   let n = 0;
   const mostrar = () => {
     const { silabas, sobra, dibujo } = lista[n];
     let puestas = 0;
+    // Longest syllable of the round: CSS shrinks the font so that it fits in its box
+    const letras = Math.max(...[...silabas, sobra].map(s => s.length));
     zona.innerHTML = `<div class="tarjeta"><svg class="dibujo" viewBox="0 0 100 100">${dibujo}</svg>
       <button class="volver oir" aria-label="Oír la palabra">🔊</button></div>
-      <div class="fila">${silabas.map(() => '<span class="casilla"></span>').join('')}</div>
-      <div class="fila">${mezclar([...silabas, sobra]).map(s => `<button class="silaba">${s}</button>`).join('')}</div>`;
+      <div class="fila" style="--letras:${letras}">${silabas.map(() => '<span class="casilla"></span>').join('')}</div>
+      <div class="fila" style="--letras:${letras}">${mezclar([...silabas, sobra]).map(s => `<button class="silaba">${s}</button>`).join('')}</div>`;
     zona.querySelector('.oir').onclick = () => decir(silabas.join(''));
     zona.querySelectorAll('.silaba').forEach(b => b.onclick = () => {
       if (puestas >= silabas.length) return;

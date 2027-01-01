@@ -29,12 +29,39 @@ const LECTURAS = [
   { texto: 'LA CASA ROJA', opciones: ['casaRoja', 'casaVerde', 'cocheRojo'] },
 ];
 
-function jugarLeer(zona, alAvanzar, alGanar, alFallar = () => {}) {
+// Figures that only differ in colour or shape: the closest distractors.
+const FAMILIAS = [['gatoAzul', 'gatoRojo', 'gatoVerde'], ['pezAzul', 'pezRojo'], ['casaRoja', 'casaVerde', 'casaAzul'], ['cocheRojo', 'cocheAzul', 'cocheVerde']];
+const parecidas = nombre => FAMILIAS.find(f => f.includes(nombre)) || [nombre];
+
+// Completes the hand written options up to "total" without repeating the right answer.
+// Scene names are "a+b" (side by side) or "a/b" (a on top of b).
+function completar(opciones, total = 9) {
+  const [buena] = opciones;
+  const signo = buena.match(/[+/]/)?.[0];
+  const simples = Object.keys(FIGURAS).filter(n => !/[+/]/.test(n));
+  const salida = [...opciones];
+  const meter = nombre => { if (salida.length < total && !salida.includes(nombre)) salida.push(nombre); };
+  if (!signo) {
+    mezclar([...parecidas(buena)]).forEach(meter);
+    mezclar(simples).forEach(meter);
+    return salida;
+  }
+  const [a, b] = buena.split(signo);
+  const montar = signo === '+' ? juntos : encima;
+  // Side by side the order does not matter, so only on top scenes can be flipped.
+  const cambios = [...parecidas(a).map(x => [x, b]), ...parecidas(b).map(x => [a, x])];
+  if (signo === '/') cambios.push([b, a]);
+  mezclar(cambios).forEach(([x, y]) => meter(montar(x, y)));
+  mezclar(simples).filter(n => n !== a && n !== b).forEach((n, i) => meter(i % 2 ? montar(a, n) : montar(n, b)));
+  return salida;
+}
+
+function jugarLeer(zona, alAvanzar, alGanar, alFallar = () => {}, lecturas = LECTURAS) {
   let n = 0;
   const mostrar = () => {
-    const { texto, opciones } = LECTURAS[n];
+    const { texto, opciones } = lecturas[n];
     let resuelta = false;
-    zona.innerHTML = `<p class="lectura">${texto}</p><div class="elegir">${mezclar([...opciones]).map(o =>
+    zona.innerHTML = `<p class="lectura">${texto}</p><div class="elegir">${mezclar(completar(opciones)).map(o =>
       `<button class="figura" data-figura="${o}" aria-label="Dibujo"><svg viewBox="0 0 100 100" stroke="#2b1b3d" stroke-width="2">${FIGURAS[o]}</svg></button>`).join('')}</div>`;
     zona.querySelectorAll('.figura').forEach(b => b.onclick = () => {
       if (resuelta) return;
@@ -48,8 +75,8 @@ function jugarLeer(zona, alAvanzar, alGanar, alFallar = () => {}) {
       b.classList.add('bien');
       sonar(660, 880);
       decir(texto);
-      alAvanzar(++n, LECTURAS.length);
-      setTimeout(() => n < LECTURAS.length ? mostrar() : alGanar(), 1400);
+      alAvanzar(++n, lecturas.length);
+      setTimeout(() => n < lecturas.length ? mostrar() : alGanar(), 1400);
     });
   };
   mostrar();

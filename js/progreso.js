@@ -19,6 +19,8 @@ const Progreso = (() => {
       guardar();
       return conseguido;
     },
+    // Overwrites instead of removing the key, so that prueba-*.html shims also cover it.
+    reiniciar() { datos = { hechas: {}, premios: [], colores: {} }; guardar(); },
     color: id => datos.colores[id],
     pintar(id, color) { datos.colores[id] = color; guardar(); },
   };

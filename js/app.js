@@ -23,6 +23,26 @@ function inicio() {
     </div>`;
   const destinos = { jugar: () => partida(), galeria, niveles: verNiveles };
   app.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => destinos[b.dataset.ir]());
+  reinicioOculto(app.querySelector('.rotulo'));
+}
+
+// Hidden reset for the grown-up: hold the title for 3 seconds and type the key.
+// It only keeps the child out: anyone reading the code can see it.
+const CLAVE_REINICIO = 'CAZADORAS';
+function reinicioOculto(titulo) {
+  let espera;
+  const soltar = () => clearTimeout(espera);
+  titulo.onpointerdown = () => {
+    soltar();
+    espera = setTimeout(() => {
+      if (prompt('Clave para borrar el avance')?.trim().toUpperCase() !== CLAVE_REINICIO) return;
+      if (!confirm('¿Borrar todo el avance y los premios?')) return;
+      Progreso.reiniciar();
+      inicio();
+    }, 3000);
+  };
+  titulo.onpointerup = titulo.onpointerleave = titulo.onpointercancel = soltar;
+  titulo.oncontextmenu = e => e.preventDefault();
 }
 
 // Chispa and Kiwi have no prizes yet, so the same six parts are shown as shadows.
@@ -46,6 +66,16 @@ function galeria() {
 }
 
 // Passed levels can be replayed without changing progress.
+// One icon per kind of test, drawn with the button's text colour.
+const ICONOS_PRUEBA = {
+  palabras: '<text x="20" y="28" text-anchor="middle" font-family="Verdana, sans-serif" font-size="22" font-weight="bold" fill="currentColor" stroke="none">AB</text>',
+  sumas: '<path d="M20 7V33M7 20H33" stroke-width="6"/>',
+  parejas: '<rect x="5" y="11" width="18" height="24" rx="3"/><rect x="17" y="5" width="18" height="24" rx="3" fill="currentColor" fill-opacity=".45"/>',
+  leer: '<path d="M20 11Q13 6 4 9V32Q13 29 20 34Q27 29 36 32V9Q27 6 20 11V34"/>',
+  luces: '<path d="M15 27Q8 22 8 15A12 12 0 0 1 32 15Q32 22 25 27V30H15ZM16 36H24"/>',
+};
+const iconoPrueba = tipo => `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS_PRUEBA[tipo]}</svg>`;
+
 function verNiveles() {
   const actual = Progreso.siguiente();
   app.innerHTML = `${CASA}<h1 class="neon">NIVELES</h1>
@@ -54,31 +84,45 @@ function verNiveles() {
       ${p.niveles ? p.niveles.map((prueba, i) => {
         const hecho = i < Progreso.hechas(p.id);
         const toca = p === actual && i === Progreso.hechas(p.id);
-        return `<button class="paso ${hecho ? 'hecho' : toca ? 'toca' : ''}" data-prueba="${prueba}" ${hecho || toca ? '' : 'disabled'}
-          aria-label="Nivel ${i + 1}">${hecho ? '★' : toca ? i + 1 : '🔒'}</button>`;
+        return `<button class="paso ${hecho ? 'hecho' : toca ? 'toca' : ''}" data-prueba="${prueba}" data-premio="${p.id}" ${hecho || toca ? '' : 'disabled'}
+          aria-label="Nivel ${i + 1}: ${PRUEBAS[prueba].consigna.toLowerCase()}">${iconoPrueba(prueba)}</button>`;
       }).join('') : '<span>🔒 PRONTO</span>'}
     </div>`).join('')}`;
   alInicio();
-  app.querySelectorAll('.paso.hecho').forEach(b => b.onclick = () => partida(b.dataset.prueba, true));
+  app.querySelectorAll('.paso.hecho').forEach(b => b.onclick = () => partida(b.dataset.prueba, b.dataset.premio));
   app.querySelectorAll('.paso.toca').forEach(b => b.onclick = () => partida());
+}
+
+function muestrasDe(elegido) {
+  const boton = (atributo, nombre, dentro, activo) =>
+    `<button class="color ${activo ? 'activo' : ''}" ${atributo} aria-label="${nombre}">${dentro}</button>`;
+  const lisos = COLORES.map(c => boton(`style="background:${c}" data-color="${c}"`, 'Color', ''));
+  // Only jacket and skirt take prints; the rest have their own finishes.
+  const estampados = ['luna-chaqueta', 'luna-falda'].includes(elegido) ? Object.keys(ESTAMPADOS).map(e =>
+    boton(`data-color="url(#${e})"`, e, `<svg viewBox="0 0 40 40"><rect width="40" height="40" fill="url(#${e})"/></svg>`)) : [];
+  const propias = VESTUARIO.muestras(elegido, Progreso.color(elegido)).map(m =>
+    boton(m.color ? `data-color="${m.color}"` : `data-acabado="${m.acabado}"`, m.nombre, m.svg, m.activo));
+  return [...lisos, ...estampados, ...propias].join('');
 }
 
 function camerino(elegido) {
   const meta = Progreso.siguiente();
+  const opciones = VESTUARIO.disenos(elegido);
   app.innerHTML = `${CASA}<button class="volver atras" aria-label="Volver a la galería">←</button><button class="nombre" aria-label="Cambiar el nombre"><h1>${nombreLuna()}</h1> ✏️</button>${PERSONAJES.luna.dibujar()}
     <div class="lado"><div class="huecos">${PREMIOS.map(p => `<button class="hueco ${Progreso.tiene(p.id) ? '' : 'cerrado'} ${p.id === elegido ? 'activo' : ''}"
       data-id="${p.id}" aria-label="${p.nombre}">${icono(p.parte, Progreso.color(p.id))}</button>`).join('')}</div>
-    ${elegido === 'luna-chaqueta' ? `<div class="disenos">${Object.entries(DISENOS).map(([id, d]) =>
-      `<button class="diseno ${id === disenoChaqueta() ? 'activo' : ''}" data-diseno="${id}" aria-label="${d.nombre}">
-      <svg viewBox="0 0 100 100" fill="#fff">${d.icono}</svg></button>`).join('')}</div>` : ''}
-    <div class="colores">${elegido ? COLORES.map(c => `<button class="color" style="background:${c}" data-color="${c}" aria-label="Color"></button>`).join('') + Object.keys(ESTAMPADOS).map(e => `<button class="color" data-color="url(#${e})" aria-label="${e}">
-      <svg viewBox="0 0 40 40"><rect width="40" height="40" fill="url(#${e})"/></svg></button>`).join('') : ''}</div>
+    ${opciones.length ? `<div class="disenos">${opciones.map(o =>
+      `<button class="diseno ${o.activo ? 'activo' : ''}" data-diseno="${o.valor}" aria-label="${o.nombre}">
+      <svg viewBox="0 0 100 100" fill="#fff">${o.icono}</svg></button>`).join('')}</div>` : ''}
+    <div class="colores">${elegido ? muestrasDe(elegido) : ''}</div>
     ${meta?.niveles ? `<div class="puntos">${icono(meta.parte).replace('<svg', '<svg width="34" height="34"')} ${puntos(meta)}</div>`
       : '<p>¡Pronto habrá más premios!</p>'}
     <button class="grande" id="jugar">▶ Jugar</button></div>`;
   app.querySelectorAll('.hueco:not(.cerrado)').forEach(b => b.onclick = () => camerino(b.dataset.id));
-  app.querySelectorAll('.color').forEach(b => b.onclick = () => { Progreso.pintar(elegido, b.dataset.color); camerino(elegido); });
-  app.querySelectorAll('.diseno').forEach(b => b.onclick = () => { Progreso.pintar('luna-chaqueta-diseno', b.dataset.diseno); camerino(elegido); });
+  const guardar = (clave, valor) => { Progreso.pintar(clave, valor); camerino(elegido); };
+  app.querySelectorAll('[data-color]').forEach(b => b.onclick = () => guardar(elegido, b.dataset.color));
+  app.querySelectorAll('[data-acabado]').forEach(b => b.onclick = () => guardar(elegido + '-acabado', b.dataset.acabado));
+  app.querySelectorAll('[data-diseno]').forEach(b => b.onclick = () => guardar(elegido + '-diseno', b.dataset.diseno));
   app.querySelector('.nombre').onclick = () => escribirNombre();
   app.querySelector('#jugar').onclick = () => partida();
   app.querySelector('.atras').onclick = () => galeria();
@@ -122,7 +166,7 @@ function escribirNombre() {
 }
 
 // Sin "elegida" toca la prueba que corresponde; al perder se repite la misma.
-// "repaso" replays a passed level and adds no progress.
+// "repaso" is the prize of a replayed level, which adds no progress.
 function partida(elegida, repaso) {
   const meta = Progreso.siguiente();
   const premio = meta?.niveles ? meta : null;
@@ -131,9 +175,10 @@ function partida(elegida, repaso) {
   const nombre = elegida || (premio ? premio.niveles[Progreso.hechas(premio.id)] : nombres[Math.floor(Math.random() * nombres.length)]);
   const prueba = PRUEBAS[nombre];
   app.innerHTML = `<div class="barra">${CASA}
-    <p class="consigna">${prueba.consigna}</p><span style="width:52px"></span></div>
+    <p class="consigna">${prueba.consigna}</p><button class="volver atras" aria-label="Volver a los niveles">←</button></div>
     <div class="batalla"></div><div id="zona"></div>`;
   alInicio();
+  app.querySelector('.atras').onclick = () => verNiveles();
   const zona = app.querySelector('#zona');
   const p = partidaConBatalla(app.querySelector('.batalla'), zona, prueba.demonio, prueba.limite, {
     alPerder: () => ({ seguir: () => partida(nombre, repaso) }),
@@ -145,7 +190,9 @@ function partida(elegida, repaso) {
       return { boton: 'Seguir ▶', seguir: () => partida(), extra: premio ? `<div class="puntos">${puntos(premio)}</div>` : '' };
     },
   });
-  prueba.jugar(zona, p);
+  // A replay keeps the difficulty of its own prize; with everything won, the hardest one.
+  const parte = (PREMIOS.find(x => x.id === repaso) || premio)?.parte || 'mascota';
+  prueba.jugar(zona, p, DIFICULTAD[parte]);
 }
 
 inicio();

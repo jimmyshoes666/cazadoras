@@ -7,7 +7,7 @@ const LUCES = [
 ];
 const SECUENCIAS = [2, 2, 3, 3, 4]; // luces seguidas en cada ronda
 
-function jugarLuces(zona, alAvanzar, alGanar, alFallar = () => {}) {
+function jugarLuces(zona, alAvanzar, alGanar, alFallar = () => {}, secuencias = SECUENCIAS) {
   zona.innerHTML = `<div class="luces">${LUCES.map((l, i) =>
     `<button class="luz" data-luz="${i}" style="--luz:${l.color}" aria-label="Luz ${i + 1}"><svg viewBox="0 0 100 100">${DIBUJOS[l.dibujo]}</svg></button>`).join('')}</div>
     <button class="grande ya">¡YA!</button>`;
@@ -31,7 +31,7 @@ function jugarLuces(zona, alAvanzar, alGanar, alFallar = () => {}) {
   const ronda = espera => {
     // Nunca la misma luz dos veces seguidas: se distingue mejor.
     secuencia = [];
-    while (secuencia.length < SECUENCIAS[n]) {
+    while (secuencia.length < secuencias[n]) {
       const i = Math.floor(Math.random() * LUCES.length);
       if (i !== secuencia.at(-1)) secuencia.push(i);
     }
@@ -51,8 +51,8 @@ function jugarLuces(zona, alAvanzar, alGanar, alFallar = () => {}) {
     }
     if (++puestas < secuencia.length) return;
     turno = false;
-    alAvanzar(++n, SECUENCIAS.length);
-    setTimeout(() => n < SECUENCIAS.length ? ronda(300) : alGanar(), 1200);
+    alAvanzar(++n, secuencias.length);
+    setTimeout(() => n < secuencias.length ? ronda(300) : alGanar(), 1200);
   });
   ya.onclick = () => { ya.style.visibility = 'hidden'; ronda(300); };
 }

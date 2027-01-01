@@ -4,15 +4,17 @@ function jugarSumas(zona, alAvanzar, alGanar, rondas = 5, maximo = 10, alFallar 
   let n = 0, anterior = 0;
   const mostrar = () => {
     let total;
-    do total = azar(3, maximo); while (total === anterior);
+    // Past 10 there are no drawings to count, and the second number has one digit.
+    const grande = maximo > 10;
+    do total = azar(grande ? Math.ceil(maximo / 2) : 3, maximo); while (total === anterior);
     anterior = total;
-    const a = azar(1, total - 1), b = total - a;
+    const b = azar(grande ? 2 : 1, grande ? 9 : total - 1), a = total - b;
     const opciones = new Set([total]);
-    while (opciones.size < 3) opciones.add(azar(Math.max(2, total - 3), Math.min(maximo, total + 3)));
+    while (opciones.size < 5) opciones.add(azar(Math.max(1, total - 4), Math.min(maximo, total + 4)));
     const grupo = (cuantos, dibujo) => `<div class="grupo">${carta(dibujo).repeat(cuantos)}</div>`;
-    zona.innerHTML = `<div class="cuenta">${grupo(a, 0)}<span class="operacion">+</span>${grupo(b, 1)}</div>
-      <p class="operacion">${a} + ${b} = <span id="resultado">?</span></p>
-      <div class="fila">${[...opciones].sort((x, y) => x - y).map(o => `<button class="silaba">${o}</button>`).join('')}</div>`;
+    zona.innerHTML = `${grande ? '' : `<div class="cuenta">${grupo(a, 0)}<span class="operacion">+</span>${grupo(b, 1)}</div>`}
+      <p class="operacion ${grande ? 'grande-cuenta' : ''}">${a} + ${b} = <span id="resultado">?</span></p>
+      <div class="fila numeros">${[...opciones].sort((x, y) => x - y).map(o => `<button class="silaba">${o}</button>`).join('')}</div>`;
     zona.querySelectorAll('.silaba').forEach(boton => boton.onclick = () => {
       if (Number(boton.textContent) !== total) {
         sonar(220);
