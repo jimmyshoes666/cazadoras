@@ -1,0 +1,3 @@
+{ "name": "Cazadoras", "short_name": "Cazadoras", "start_url": ".", "display": "standalone", "orientation": "any",
+  "background_color": "#241653", "theme_color": "#241653",
+  "icons": [{ "src": "icono.svg", "sizes": "any", "type": "image/svg+xml" }] }
