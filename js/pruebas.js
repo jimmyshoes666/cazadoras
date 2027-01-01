@@ -1,13 +1,13 @@
-// Cada prueba: su frase, su demonio, el límite para perder (4 si no se dice) y cómo se juega.
+// Cada prueba: su frase, el límite para perder (4 si no se dice) y cómo se juega.
 const PRUEBAS = {
-  palabras: { consigna: 'FORMA LA PALABRA', demonio: 'sombra',
+  palabras: { consigna: 'FORMA LA PALABRA',
     jugar: (zona, p, nivel) => jugarPalabras(zona, p.avanzar, p.ganar, p.fallar, nivel.palabras) },
-  sumas: { consigna: '¿CUÁNTO SUMAN?', demonio: 'ciclope',
+  sumas: { consigna: '¿CUÁNTO SUMAN?',
     jugar: (zona, p, nivel) => jugarSumas(zona, p.avanzar, p.ganar, 5, nivel.sumas, p.fallar) },
-  parejas: { consigna: 'BUSCA LAS PAREJAS', demonio: 'pulpo', limite: 8, jugar: jugarTableros },
-  leer: { consigna: 'LEE Y TOCA', demonio: 'fuego',
+  parejas: { consigna: 'BUSCA LAS PAREJAS', limite: 8, jugar: jugarTableros },
+  leer: { consigna: 'LEE Y TOCA',
     jugar: (zona, p, nivel) => jugarLeer(zona, p.avanzar, p.ganar, p.fallar, nivel.lecturas) },
-  luces: { consigna: 'REPITE LAS LUCES', demonio: 'hielo',
+  luces: { consigna: 'REPITE LAS LUCES',
     jugar: (zona, p, nivel) => jugarLuces(zona, p.avanzar, p.ganar, p.fallar, nivel.luces) },
 };
 

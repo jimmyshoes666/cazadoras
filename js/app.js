@@ -3,6 +3,7 @@ const puntos = premio => premio.niveles
   .map((_, i) => `<span class="${i < Progreso.hechas(premio.id) ? 'hecho' : ''}">★</span>`).join('');
 
 const CASA = '<button class="volver casa" aria-label="Inicio">🏠</button>';
+const FLECHA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 5L4 12L11 19"/></svg>';
 const alInicio = () => app.querySelector('.casa').onclick = () => inicio();
 
 function inicio() {
@@ -23,21 +24,24 @@ function inicio() {
     </div>`;
   const destinos = { jugar: () => partida(), galeria, niveles: verNiveles };
   app.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => destinos[b.dataset.ir]());
-  reinicioOculto(app.querySelector('.rotulo'));
+  clavesOcultas(app.querySelector('.rotulo'));
 }
 
-// Hidden reset for the grown-up: hold the title for 3 seconds and type the key.
-// It only keeps the child out: anyone reading the code can see it.
-const CLAVE_REINICIO = 'CAZADORAS';
-function reinicioOculto(titulo) {
+// Hidden keys for the grown-up: hold the title for 3 seconds and type one.
+// They only keep the child out: anyone reading the code can see them.
+const CLAVES = {
+  CAZADORAS: { pregunta: '¿Borrar todo el avance y los premios?', hacer: () => Progreso.reiniciar() },
+  CONCIERTO: { pregunta: '¿Desbloquear todos los niveles y premios?', hacer: () => Progreso.desbloquear() },
+};
+function clavesOcultas(titulo) {
   let espera;
   const soltar = () => clearTimeout(espera);
   titulo.onpointerdown = () => {
     soltar();
     espera = setTimeout(() => {
-      if (prompt('Clave para borrar el avance')?.trim().toUpperCase() !== CLAVE_REINICIO) return;
-      if (!confirm('¿Borrar todo el avance y los premios?')) return;
-      Progreso.reiniciar();
+      const orden = CLAVES[prompt('Clave')?.trim().toUpperCase()];
+      if (!orden || !confirm(orden.pregunta)) return;
+      orden.hacer();
       inicio();
     }, 3000);
   };
@@ -108,7 +112,7 @@ function muestrasDe(elegido) {
 function camerino(elegido) {
   const meta = Progreso.siguiente();
   const opciones = VESTUARIO.disenos(elegido);
-  app.innerHTML = `${CASA}<button class="volver atras" aria-label="Volver a la galería">←</button><button class="nombre" aria-label="Cambiar el nombre"><h1>${nombreLuna()}</h1> ✏️</button>${PERSONAJES.luna.dibujar()}
+  app.innerHTML = `${CASA}<button class="volver atras" aria-label="Volver a la galería">${FLECHA}</button><button class="nombre" aria-label="Cambiar el nombre"><h1>${nombreLuna()}</h1> ✏️</button>${PERSONAJES.luna.dibujar()}
     <div class="lado"><div class="huecos">${PREMIOS.map(p => `<button class="hueco ${Progreso.tiene(p.id) ? '' : 'cerrado'} ${p.id === elegido ? 'activo' : ''}"
       data-id="${p.id}" aria-label="${p.nombre}">${icono(p.parte, Progreso.color(p.id))}</button>`).join('')}</div>
     ${opciones.length ? `<div class="disenos">${opciones.map(o =>
@@ -134,7 +138,7 @@ const nombreLuna = () => Progreso.color('luna-nombre') || 'Luna';
 
 function escribirNombre() {
   let texto = '';
-  app.innerHTML = `<div class="barra"><button class="volver" aria-label="Volver">←</button>
+  app.innerHTML = `<div class="barra"><button class="volver" aria-label="Volver">${FLECHA}</button>
     <p class="consigna">ESCRIBE SU NOMBRE</p><span style="width:52px"></span></div>
     <p class="escrito"></p>
     <div class="letras">${[...'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'].map(l => `<button>${l}</button>`).join('')}
@@ -174,13 +178,16 @@ function partida(elegida, repaso) {
   // Sin premio preparado salen pruebas al azar.
   const nombre = elegida || (premio ? premio.niveles[Progreso.hechas(premio.id)] : nombres[Math.floor(Math.random() * nombres.length)]);
   const prueba = PRUEBAS[nombre];
+  const delPremio = PREMIOS.find(x => x.id === repaso) || premio;
+  const todos = PREMIOS.flatMap(x => x.demonios);
+  const rival = delPremio ? delPremio.demonios[delPremio.niveles.indexOf(nombre)] : todos[Math.floor(Math.random() * todos.length)];
   app.innerHTML = `<div class="barra">${CASA}
-    <p class="consigna">${prueba.consigna}</p><button class="volver atras" aria-label="Volver a los niveles">←</button></div>
+    <p class="consigna">${prueba.consigna}</p><button class="volver atras" aria-label="Volver a los niveles">${FLECHA}</button></div>
     <div class="batalla"></div><div id="zona"></div>`;
   alInicio();
   app.querySelector('.atras').onclick = () => verNiveles();
   const zona = app.querySelector('#zona');
-  const p = partidaConBatalla(app.querySelector('.batalla'), zona, prueba.demonio, prueba.limite, {
+  const p = partidaConBatalla(app.querySelector('.batalla'), zona, rival, prueba.limite, {
     alPerder: () => ({ seguir: () => partida(nombre, repaso) }),
     alGanar() {
       if (repaso) return { boton: 'Ver niveles', seguir: verNiveles };

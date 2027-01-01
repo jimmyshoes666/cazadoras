@@ -10,7 +10,19 @@ const PREMIOS = [
   { id: 'luna-mascota',  personaje: 'luna', parte: 'mascota',  nombre: 'Mascota' },
 ];
 // Every prize has the same five games; DIFICULTAD sets how hard they are.
-PREMIOS.forEach(p => { p.niveles = ['palabras', 'sumas', 'parejas', 'leer', 'luces']; });
+// One demon per level, in the same order. The jacket keeps the first five (batalla.js).
+const DEMONIOS_DE = {
+  'luna-chaqueta': ['sombra', 'ciclope', 'pulpo', 'fuego', 'hielo'],
+  'luna-pelo':     ['medusa', 'arana', 'buho', 'fantasma', 'calabaza'],
+  'luna-falda':    ['tiburon', 'cangrejo', 'linterna', 'globo', 'caballito'],
+  'luna-botas':    ['golem', 'arbol', 'seta', 'jabali', 'cactus'],
+  'luna-micro':    ['tormenta', 'altavoz', 'tambor', 'tornado', 'campana'],
+  'luna-mascota':  ['dragon', 'lobo', 'cobra', 'toro', 'leon'],
+};
+PREMIOS.forEach(p => {
+  p.niveles = ['palabras', 'sumas', 'parejas', 'leer', 'luces'];
+  p.demonios = DEMONIOS_DE[p.id];
+});
 const COLORES = ['#ff5fa2', '#e8353f', '#ff8a1f', '#ffd23f', '#5ccf4a', '#17c3b2', '#3d8bff', '#8a5cff',
   '#ffb3d9', '#7fd8ff', '#b7f05a', '#c9204f', '#ffffff', '#4a4a5e'];
 

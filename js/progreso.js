@@ -21,6 +21,16 @@ const Progreso = (() => {
     },
     // Overwrites instead of removing the key, so that prueba-*.html shims also cover it.
     reiniciar() { datos = { hechas: {}, premios: [], colores: {} }; guardar(); },
+    // Wins every prize that has levels, keeping the colours already chosen.
+    desbloquear() {
+      PREMIOS.forEach((p, i) => {
+        if (!p.niveles) return;
+        datos.hechas[p.id] = p.niveles.length;
+        if (!datos.premios.includes(p.id)) datos.premios.push(p.id);
+        datos.colores[p.id] ??= COLORES[i % COLORES.length];
+      });
+      guardar();
+    },
     color: id => datos.colores[id],
     pintar(id, color) { datos.colores[id] = color; guardar(); },
   };
